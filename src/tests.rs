@@ -515,3 +515,50 @@ fn test_builder_safety_settings() {
     assert_eq!(req_settings.len(), 1);
     assert_eq!(req_settings[0].category, HarmCategory::Harassment);
 }
+
+#[test]
+fn test_finish_reason_no_image_deserialization() {
+    let response: GenerationResponse = serde_json::from_value(json!({
+        "candidates": [{"content": {"role": "model"}, "finishReason": "NO_IMAGE", "index": 0}]
+    }))
+    .unwrap();
+
+    assert_eq!(
+        response.candidates[0].finish_reason,
+        Some(FinishReason::NoImage)
+    );
+}
+
+#[test]
+fn test_finish_reason_unknown_value_round_trip() {
+    let reason: FinishReason = serde_json::from_value(json!("SOMETHING_NEW")).unwrap();
+
+    assert_eq!(reason, FinishReason::Unknown("SOMETHING_NEW".to_string()));
+    assert_eq!(
+        serde_json::to_value(&reason).unwrap(),
+        json!("SOMETHING_NEW")
+    );
+}
+
+#[test]
+fn test_finish_reason_known_values_round_trip() {
+    for (reason, name) in [
+        (FinishReason::Stop, "STOP"),
+        (FinishReason::Other, "OTHER"),
+        (
+            FinishReason::ImageProhibitedContent,
+            "IMAGE_PROHIBITED_CONTENT",
+        ),
+        (FinishReason::ImageOther, "IMAGE_OTHER"),
+        (FinishReason::NoImage, "NO_IMAGE"),
+        (FinishReason::ImageRecitation, "IMAGE_RECITATION"),
+        (FinishReason::MalformedResponse, "MALFORMED_RESPONSE"),
+        (FinishReason::Continuation, "CONTINUATION"),
+    ] {
+        assert_eq!(serde_json::to_value(&reason).unwrap(), json!(name));
+        assert_eq!(
+            serde_json::from_value::<FinishReason>(json!(name)).unwrap(),
+            reason
+        );
+    }
+}
