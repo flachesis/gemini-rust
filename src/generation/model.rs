@@ -39,6 +39,21 @@ pub enum FinishReason {
     UnexpectedToolCall,
     /// Model called too many tools consecutively, thus the system exited execution.
     TooManyToolCalls,
+    /// Image generation stopped because generated images contain prohibited content.
+    ImageProhibitedContent,
+    /// Image generation stopped because of a miscellaneous issue.
+    ImageOther,
+    /// The model was expected to generate an image, but none was generated.
+    NoImage,
+    /// Image generation stopped due to recitation.
+    ImageRecitation,
+    /// The model's response could not be parsed.
+    MalformedResponse,
+    /// The response is not complete and can be continued.
+    Continuation,
+    /// A value that this version of the library does not know about.
+    #[serde(untagged)]
+    Unknown(String),
 }
 
 /// Citation metadata for content
